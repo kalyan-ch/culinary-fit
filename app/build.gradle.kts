@@ -14,8 +14,24 @@ android {
         applicationId = "com.wb.culinaryfit"
         minSdk = 29 // Samsung Health Data SDK needs Android 10+
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes these so each release installs over the last one.
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionName = providers.gradleProperty("versionName").orNull ?: "0.1.0"
+    }
+
+    // Release builds are signed with a fixed key (CI secrets), so updates install over the
+    // previous version instead of needing an uninstall. Without the key, release is unsigned.
+    val keystore = providers.environmentVariable("KEYSTORE_FILE").orNull
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore)
+            storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("KEY_PASSWORD").get()
+        }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.findByName("release") }
     }
 
     compileOptions {
