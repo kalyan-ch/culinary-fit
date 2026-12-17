@@ -25,6 +25,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wb.culinaryfit.data.api.CulinaryRepository
+import com.wb.culinaryfit.ui.common.EmptyState
+import com.wb.culinaryfit.ui.common.Loading
 import com.wb.culinaryfit.ui.common.Notice
 import com.wb.culinaryfit.ui.common.Section
 import com.wb.culinaryfit.ui.common.friendly
@@ -50,6 +52,8 @@ class WeightViewModel @Inject constructor(repo: CulinaryRepository) : ViewModel(
         private set
     var note by mutableStateOf<String?>(null)
         private set
+    var loading by mutableStateOf(true)
+        private set
 
     init {
         viewModelScope.launch {
@@ -61,6 +65,7 @@ class WeightViewModel @Inject constructor(repo: CulinaryRepository) : ViewModel(
             } catch (e: Exception) {
                 note = e.friendly()
             }
+            loading = false
         }
     }
 }
@@ -72,8 +77,12 @@ fun WeightScreen(vm: WeightViewModel = hiltViewModel()) {
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             vm.note?.let { Notice(it) }
             val points = vm.points
+            if (vm.loading) {
+                Loading()
+                return@Column
+            }
             if (points.isEmpty()) {
-                Text("No weigh-ins in the last 90 days.")
+                EmptyState("No weigh-ins yet", "Weigh yourself with Samsung Health (or a connected scale) and it appears here.")
                 return@Column
             }
             val latest = points.last()

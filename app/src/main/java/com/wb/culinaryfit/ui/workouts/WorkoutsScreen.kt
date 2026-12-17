@@ -22,6 +22,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wb.culinaryfit.data.api.CulinaryRepository
 import com.wb.culinaryfit.data.api.WorkoutDto
+import com.wb.culinaryfit.ui.common.EmptyState
+import com.wb.culinaryfit.ui.common.Loading
 import com.wb.culinaryfit.ui.common.Notice
 import com.wb.culinaryfit.ui.common.friendly
 import com.wb.culinaryfit.ui.common.oneDecimal
@@ -39,6 +41,8 @@ class WorkoutsViewModel @Inject constructor(repo: CulinaryRepository) : ViewMode
         private set
     var note by mutableStateOf<String?>(null)
         private set
+    var loading by mutableStateOf(true)
+        private set
 
     init {
         viewModelScope.launch {
@@ -50,6 +54,7 @@ class WorkoutsViewModel @Inject constructor(repo: CulinaryRepository) : ViewMode
             } catch (e: Exception) {
                 note = e.friendly()
             }
+            loading = false
         }
     }
 }
@@ -63,7 +68,10 @@ fun WorkoutsScreen(vm: WorkoutsViewModel = hiltViewModel()) {
     Scaffold(topBar = { TopAppBar(title = { Text("Workouts") }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             vm.note?.let { item { Notice(it, modifier = Modifier.padding(16.dp)) } }
-            if (vm.workouts.isEmpty()) item { Text("No workouts in the last 30 days.", Modifier.padding(16.dp)) }
+            if (vm.loading) item { Loading() }
+            else if (vm.workouts.isEmpty()) item {
+                EmptyState("No workouts yet", "Sessions you record in Samsung Health show up here after the next sync.")
+            }
             items(vm.workouts) { w ->
                 val start = Instant.parse(w.startedAt).atZone(ZoneId.systemDefault())
                 val details = listOfNotNull("${w.durationMin} min", w.kcal?.let { "$it kcal" },

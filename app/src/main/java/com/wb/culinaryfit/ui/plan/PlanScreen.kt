@@ -22,6 +22,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wb.culinaryfit.data.api.CulinaryRepository
 import com.wb.culinaryfit.data.api.MealPlanDetail
+import com.wb.culinaryfit.ui.common.EmptyState
+import com.wb.culinaryfit.ui.common.Loading
 import com.wb.culinaryfit.ui.common.Notice
 import com.wb.culinaryfit.ui.common.friendly
 import com.wb.culinaryfit.ui.common.mealLabel
@@ -40,17 +42,19 @@ class PlanViewModel @Inject constructor(repo: CulinaryRepository) : ViewModel() 
         private set
     var note by mutableStateOf<String?>(null)
         private set
+    var loading by mutableStateOf(true)
+        private set
 
     init {
         viewModelScope.launch {
             try {
                 val loaded = repo.planFor(LocalDate.now())
                 plan = loaded.value
-                if (loaded.value == null) note = "No meal plans yet. Make one in Culinary Code."
-                else if (loaded.cached) note = "Offline — showing the last synced plan"
+                if (loaded.cached) note = "Offline — showing the last synced plan"
             } catch (e: Exception) {
                 note = e.friendly()
             }
+            loading = false
         }
     }
 }
@@ -64,6 +68,10 @@ fun PlanScreen(vm: PlanViewModel = hiltViewModel()) {
     Scaffold(topBar = { TopAppBar(title = { Text(vm.plan?.name ?: "Plan") }) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             vm.note?.let { item { Notice(it, modifier = Modifier.padding(16.dp)) } }
+            if (vm.loading) item { Loading() }
+            else if (vm.plan?.entries.isNullOrEmpty()) item {
+                EmptyState("No meals planned", "Make a meal plan in Culinary Code and it shows up here.")
+            }
             vm.plan?.entries.orEmpty()
                 .sortedWith(compareBy({ it.plannedDate }, { MEAL_ORDER.indexOf(it.mealType) }))
                 .groupBy { it.plannedDate }

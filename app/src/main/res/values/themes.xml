@@ -1,0 +1,6 @@
+<resources>
+    <!-- Only the window behind Compose: painted in the brand background so launch doesn't flash white. -->
+    <style name="Theme.CulinaryFit" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

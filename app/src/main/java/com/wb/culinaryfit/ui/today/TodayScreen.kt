@@ -93,7 +93,10 @@ fun TodayScreen(onOpenSettings: () -> Unit, onLogFood: () -> Unit, vm: TodayView
             vm.summary?.let { Budget(it) }
 
             Section("Meals") {
-                if (vm.planned.isEmpty() && vm.log.isEmpty()) Text("Nothing planned or logged yet.")
+                if (!vm.loading && vm.planned.isEmpty() && vm.log.isEmpty()) {
+                    Text("Nothing planned or logged yet. Tap Log food to add what you eat.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 vm.planned.forEach { entry ->
                     val eaten = vm.log.any { it.planEntryId == entry.id }
                     Row(verticalAlignment = Alignment.CenterVertically) {

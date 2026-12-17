@@ -1,0 +1,4 @@
+<resources>
+    <!-- From the Culinary Code design tokens (bg). -->
+    <color name="bg">#F6F1E7</color>
+</resources>
