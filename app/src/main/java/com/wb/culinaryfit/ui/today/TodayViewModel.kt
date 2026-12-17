@@ -1,0 +1,95 @@
+package com.wb.culinaryfit.ui.today
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.wb.culinaryfit.data.api.CulinaryRepository
+import com.wb.culinaryfit.data.api.DailySummary
+import com.wb.culinaryfit.data.api.FoodLogEntry
+import com.wb.culinaryfit.data.api.MealPlanEntry
+import com.wb.culinaryfit.data.health.HealthSource
+import com.wb.culinaryfit.data.health.HealthStatus
+import com.wb.culinaryfit.data.local.SettingsStore
+import com.wb.culinaryfit.data.sync.HealthSync
+import com.wb.culinaryfit.data.sync.WorkScheduler
+import com.wb.culinaryfit.ui.common.friendly
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
+
+@HiltViewModel
+class TodayViewModel @Inject constructor(
+    private val repo: CulinaryRepository,
+    private val sync: HealthSync,
+    val health: HealthSource,
+    private val settings: SettingsStore,
+    scheduler: WorkScheduler,
+) : ViewModel() {
+
+    var summary by mutableStateOf<DailySummary?>(null)
+        private set
+    var log by mutableStateOf<List<FoodLogEntry>>(emptyList())
+        private set
+    var planned by mutableStateOf<List<MealPlanEntry>>(emptyList())
+        private set
+    var planId by mutableStateOf<String?>(null)
+        private set
+    var healthConnected by mutableStateOf(true)
+        private set
+    var healthStatus by mutableStateOf(HealthStatus.Available)
+        private set
+    var cached by mutableStateOf(false)
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
+    var loading by mutableStateOf(false)
+        private set
+
+    init {
+        scheduler.scheduleSync()
+        viewModelScope.launch { scheduler.scheduleReminder(settings.reminderTime()) }
+        refresh()
+    }
+
+    /** Uploads fresh health data first, so the server's summary includes it. */
+    fun refresh() = viewModelScope.launch {
+        loading = true
+        error = null
+        healthStatus = health.status()
+        healthConnected = runCatching { sync.run() }.getOrDefault(true) // a failed upload isn't a missing permission
+        val today = LocalDate.now()
+        try {
+            val s = repo.summary(today)
+            val food = repo.foodLog(today)
+            val plan = repo.planFor(today)
+            summary = s.value
+            log = food.value
+            planId = plan.value?.id
+            planned = plan.value?.entries.orEmpty().filter { it.plannedDate == today.toString() }
+            cached = s.cached || food.cached || plan.cached
+        } catch (e: Exception) {
+            error = e.friendly()
+        }
+        loading = false
+    }
+
+    /** Eaten ↔ not eaten for a planned meal; "not eaten" deletes the log entry it made. */
+    fun toggleEaten(entry: MealPlanEntry) = act {
+        val logged = log.firstOrNull { it.planEntryId == entry.id }
+        if (logged != null) repo.api.deleteFood(logged.id) else repo.api.markEaten(planId!!, entry.id)
+    }
+
+    fun delete(item: FoodLogEntry) = act { repo.api.deleteFood(item.id) }
+
+    private fun act(block: suspend () -> Unit) = viewModelScope.launch {
+        try {
+            block()
+            refresh()
+        } catch (e: Exception) {
+            error = e.friendly()
+        }
+    }
+}

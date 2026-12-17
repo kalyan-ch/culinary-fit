@@ -2,20 +2,28 @@ package com.wb.culinaryfit.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.wb.culinaryfit.ui.common.Notice
+import com.wb.culinaryfit.ui.common.Section
+import com.wb.culinaryfit.ui.common.oneDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,13 +31,39 @@ fun SettingsScreen(onBack: () -> Unit, onSignedOut: () -> Unit, vm: SettingsView
     Scaffold(topBar = {
         TopAppBar(title = { Text("Settings") }, navigationIcon = { TextButton(onBack) { Text("Back") } })
     }) { padding ->
-        Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(
-                vm.serverUrl, { vm.serverUrl = it }, Modifier.fillMaxWidth(),
-                label = { Text("Server URL") }, singleLine = true,
-            )
-            Button(onClick = { vm.save() }) { Text("Save") }
-            OutlinedButton(onClick = { vm.signOut(onSignedOut) }) { Text("Sign out") }
+        Column(
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            vm.message?.let { Notice(it) }
+            Section("Server") {
+                OutlinedTextField(vm.serverUrl, { vm.serverUrl = it }, Modifier.fillMaxWidth(),
+                    label = { Text("Server URL") }, singleLine = true)
+                Button({ vm.saveServerUrl() }) { Text("Save") }
+            }
+            Section("Calorie budget") {
+                val factor = vm.earnBack
+                if (factor == null) {
+                    Text("Set up your nutrition profile in Culinary Code to change this.")
+                } else {
+                    Text("Earn back ${(factor * 100).toInt()}% of active calories (${factor.toDouble().oneDecimal()})")
+                    Slider(factor, { vm.earnBack = it }, valueRange = 0f..1f, steps = 9,
+                        onValueChangeFinished = { vm.saveEarnBack() })
+                }
+            }
+            Section("Dinner reminder") {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(vm.reminder, { vm.reminder = it }, Modifier.weight(1f),
+                        label = { Text("Time (24-hour)") }, singleLine = true)
+                    Button({ vm.saveReminder() }) { Text("Set") }
+                }
+            }
+            Section("Health data") {
+                Text("Source: Health Connect. Samsung Health's own SDK comes once its library is added.")
+                Text("Last full sync: ${vm.lastSync ?: "never"}")
+                Button({ vm.syncNow() }) { Text("Sync now") }
+            }
+            OutlinedButton({ vm.signOut(onSignedOut) }) { Text("Sign out") }
         }
     }
 }

@@ -39,12 +39,18 @@ object ApiModule {
             .build()
 
     @Provides @Singleton
-    fun retrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
+    fun json() = Json { ignoreUnknownKeys = true }
+
+    @Provides @Singleton
+    fun retrofit(client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
         .baseUrl("http://placeholder/")
         .client(client)
-        .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 
     @Provides @Singleton
     fun authApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides @Singleton
+    fun culinaryApi(retrofit: Retrofit): CulinaryApi = retrofit.create(CulinaryApi::class.java)
 }

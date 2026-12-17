@@ -63,5 +63,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.datastore.preferences)
 
+    implementation(libs.compose.material.icons)
+    implementation(libs.health.connect)
+    implementation(libs.work.runtime)
+
     testImplementation(libs.junit)
 }
