@@ -21,10 +21,9 @@ Kotlin + Jetpack Compose, Hilt, Retrofit/OkHttp, DataStore. Java 25, minSdk 29, 
 
 Set at build time from `app/config`, like Spring profiles: debug builds use
 `application.properties` (`http://10.0.2.2:8090`, the emulator's alias for this machine); release
-builds layer `application-prod.properties` on top, whose `server.url=${SERVER_URL}` CI fills from the
-`SERVER_URL` repository variable (Settings → Secrets and variables → Actions → Variables; the
-Railway backend's URL, not a secret since it ships inside the APK). A local release build needs `SERVER_URL` set
-too. The login screen and Settings can still override the URL; debug builds allow plain HTTP.
+builds layer `application-prod.properties` on top (the Railway backend,
+`https://culinary-code-production.up.railway.app`). The login screen and Settings can still override
+the URL; debug builds allow plain HTTP.
 
 ## Samsung Health SDK
 

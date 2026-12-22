@@ -48,25 +48,14 @@ android {
     }
 }
 
-/**
- * Config like Spring profiles: config/application.properties, overlaid by
- * config/application-<profile>.properties, with ${VAR} filled from the environment.
- */
+/** Config like Spring profiles: config/application.properties, overlaid by config/application-<profile>.properties. */
 fun appConfig(profile: String?): Properties = Properties().apply {
     listOfNotNull("application", profile?.let { "application-$it" }).forEach { name ->
         file("config/$name.properties").reader().use(::load)
     }
-    stringPropertyNames().forEach { key ->
-        setProperty(key, Regex("""\$\{(\w+)}""").replace(getProperty(key)) {
-            val name = it.groupValues[1]
-            System.getenv(name)?.takeIf(String::isNotBlank)
-                ?: error("$name is not set; config/application-$profile.properties needs it")
-        })
-    }
 }
 
-// Release builds use the prod profile, everything else the base config. Resolved lazily, so only a
-// build that generates the release BuildConfig needs the prod variables.
+// Release builds use the prod profile, everything else the base config.
 androidComponents {
     onVariants { variant ->
         val profile = if (variant.buildType == "release") "prod" else null
