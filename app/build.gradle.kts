@@ -59,10 +59,13 @@ fun appConfig(profile: String?): Properties = Properties().apply {
 androidComponents {
     onVariants { variant ->
         val profile = if (variant.buildType == "release") "prod" else null
-        variant.buildConfigFields?.put("SERVER_URL", providers.provider {
-            val url = appConfig(profile).getProperty("server.url").trim().trimEnd('/')
-            BuildConfigField("String", "\"$url\"", "server.url from app/config")
-        })
+        val config = providers.provider { appConfig(profile) }
+        fun field(name: String, key: String, value: (String) -> String = { it }) =
+            variant.buildConfigFields?.put(name, config.map {
+                BuildConfigField("String", "\"${value(it.getProperty(key).trim())}\"", "$key from app/config")
+            })
+        field("SERVER_URL", "server.url") { it.trimEnd('/') }
+        field("GOOGLE_WEB_CLIENT_ID", "google.web-client-id")
     }
 }
 
@@ -90,6 +93,9 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.health.connect)
     implementation(libs.work.runtime)
+    implementation(libs.credentials)
+    implementation(libs.credentials.play.services)
+    implementation(libs.google.id)
 
     testImplementation(libs.junit)
 }

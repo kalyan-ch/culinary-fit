@@ -13,6 +13,8 @@ class AuthRepository @Inject constructor(
 ) {
     suspend fun login(email: String, password: String): UserDto = api.login(LoginRequest(email, password))
 
+    suspend fun loginWithGoogle(idToken: String): UserDto = api.loginWithGoogle(GoogleLoginRequest(idToken))
+
     /** The signed-in user, or null when the saved session is missing or expired. */
     suspend fun currentUser(): UserDto? = try {
         api.me()

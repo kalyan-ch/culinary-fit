@@ -16,6 +16,8 @@ junit = "4.13.2"
 healthConnect = "1.1.0"
 work = "2.12.0"
 materialIcons = "1.7.8"
+credentials = "1.6.0"
+googleId = "1.2.1"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -38,6 +40,9 @@ datastore-preferences = { module = "androidx.datastore:datastore-preferences", v
 junit = { module = "junit:junit", version.ref = "junit" }
 health-connect = { module = "androidx.health.connect:connect-client", version.ref = "healthConnect" }
 work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
+credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
+credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
+google-id = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
 compose-material-icons = { module = "androidx.compose.material:material-icons-core", version.ref = "materialIcons" }
 
 [plugins]
