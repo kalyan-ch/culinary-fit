@@ -24,7 +24,7 @@ fun Throwable.friendly(): String = when (this) {
     is IOException -> "Can't reach the server"
     is HttpException -> when (code()) {
         401 -> "Signed out — sign in again from Settings"
-        409 -> "Set up your nutrition profile in Culinary Code first (activity: sedentary, goal: lose)"
+        409 -> "No calorie target yet: set up your nutrition profile in Culinary Code, or give today's meal plan a calorie target"
         else -> "Server error (${code()})"
     }
     else -> message ?: "Something went wrong"

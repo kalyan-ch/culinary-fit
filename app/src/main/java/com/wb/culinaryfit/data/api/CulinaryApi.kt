@@ -25,6 +25,8 @@ data class Eaten(
 data class DailySummary(
     val date: String, val targets: DailyTargets, val eaten: Eaten, val steps: Int, val activeKcal: Int,
     val earnBackFactor: Double, val earnedBackKcal: Int, val remainingKcal: Int, val lowTarget: Boolean,
+    /** "plan" when today's meal plan sets the calories (named by planName), else "profile". */
+    val targetSource: String = "profile", val planName: String? = null,
 )
 
 @Serializable

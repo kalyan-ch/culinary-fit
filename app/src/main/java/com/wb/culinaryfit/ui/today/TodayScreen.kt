@@ -132,6 +132,11 @@ private fun Budget(s: DailySummary) {
             Ring(eaten = s.eaten.kcal, budget = budget, remaining = s.remainingKcal)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Budget ${s.targets.kcal} + ${s.earnedBackKcal} earned")
+                Text(
+                    if (s.targetSource == "plan") "From your plan \"${s.planName ?: "this week"}\"" else "From your profile",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text("Eaten ${s.eaten.kcal}" + if (s.eaten.complete) "" else " (partial)")
                 Text("Active ${s.activeKcal} kcal · ${s.steps} steps")
                 Text("Protein ${s.eaten.proteinG.roundToInt()} / ${s.targets.proteinG} g",
