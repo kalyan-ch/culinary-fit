@@ -1,4 +1,4 @@
 <resources>
-    <!-- From the Culinary Code design tokens (bg). -->
-    <color name="bg">#F6F1E7</color>
+    <!-- From the Culinary Code design tokens (Saffron and ink: background). -->
+    <color name="bg">#E9EFF8</color>
 </resources>

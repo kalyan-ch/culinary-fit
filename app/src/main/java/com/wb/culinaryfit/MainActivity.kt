@@ -16,7 +16,9 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +37,7 @@ import com.wb.culinaryfit.ui.food.LogFoodScreen
 import com.wb.culinaryfit.ui.login.LoginScreen
 import com.wb.culinaryfit.ui.plan.PlanScreen
 import com.wb.culinaryfit.ui.settings.SettingsScreen
+import com.wb.culinaryfit.ui.theme.AppColors
 import com.wb.culinaryfit.ui.theme.CulinaryFitTheme
 import com.wb.culinaryfit.ui.today.TodayScreen
 import com.wb.culinaryfit.ui.weight.WeightScreen
@@ -72,7 +75,7 @@ private fun AppNav(auth: AuthRepository) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            if (TABS.any { it.route == route }) NavigationBar {
+            if (TABS.any { it.route == route }) NavigationBar(containerColor = AppColors.current.navBar) {
                 TABS.forEach { tab ->
                     NavigationBarItem(
                         selected = route == tab.route,
@@ -85,6 +88,13 @@ private fun AppNav(auth: AuthRepository) {
                         },
                         icon = { Icon(tab.icon, null) },
                         label = { Text(tab.label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ),
                     )
                 }
             }

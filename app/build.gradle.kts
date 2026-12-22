@@ -19,7 +19,7 @@ android {
         targetSdk = 37
         // CI passes these so each release installs over the last one.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("versionName").orNull ?: "0.1.0"
+        versionName = providers.gradleProperty("versionName").orNull ?: "0.2.0"
     }
 
     // Release builds are signed with a fixed key (CI secrets), so updates install over the

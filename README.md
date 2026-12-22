@@ -34,7 +34,7 @@ Not checked in. Download Samsung Health Data SDK v1.1.0 and put the `.aar` in `a
 ## Releases
 
 Every push to `main` runs `.github/workflows/release.yml`: it builds a signed release APK, publishes
-it as GitHub release `v0.1.<run>`, and rewrites the Download link above. Release builds need HTTPS
+it as GitHub release `v0.2.<n>`, and rewrites the Download link above. Release builds need HTTPS
 (only debug builds allow plain HTTP).
 
 The signing key lives in repository secrets. Create it once and keep a backup: losing it means

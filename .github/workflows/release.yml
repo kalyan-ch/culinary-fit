@@ -16,10 +16,13 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      VERSION: 0.1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+
+      # 0.2.x counts from run 10, the first 0.2 release; the version code stays the run number, so
+      # every release installs over the last.
+      - name: Set version
+        run: echo "VERSION=0.2.$(( ${{ github.run_number }} - 10 ))" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:

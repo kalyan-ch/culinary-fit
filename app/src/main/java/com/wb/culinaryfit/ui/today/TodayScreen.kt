@@ -45,6 +45,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.wb.culinaryfit.data.api.DailySummary
 import com.wb.culinaryfit.data.health.HealthStatus
+import com.wb.culinaryfit.ui.theme.AppColors
 import com.wb.culinaryfit.ui.common.Notice
 import com.wb.culinaryfit.ui.common.Section
 import com.wb.culinaryfit.ui.common.mealLabel
@@ -153,7 +154,7 @@ private fun Budget(s: DailySummary) {
 @Composable
 private fun Ring(eaten: Int, budget: Int, remaining: Int) {
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val fill = if (remaining < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val fill = if (remaining < 0) MaterialTheme.colorScheme.error else AppColors.current.eaten
     Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 12.dp.toPx()

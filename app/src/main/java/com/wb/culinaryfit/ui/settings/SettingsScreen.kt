@@ -66,7 +66,7 @@ fun SettingsScreen(onBack: () -> Unit, onSignedOut: () -> Unit, vm: SettingsView
                 Button({ vm.syncNow() }) { Text("Sync now") }
             }
             Section("About") {
-                // Set per release by CI (versionName 0.1.<run>); local builds show 0.1.0.
+                // Set per release by CI (versionName 0.2.<n>); local builds show 0.2.0.
                 Text("Culinary Fit ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})" +
                     if (BuildConfig.DEBUG) " · debug" else "")
                 Text("Server: ${vm.serverUrl}", style = MaterialTheme.typography.bodySmall,
