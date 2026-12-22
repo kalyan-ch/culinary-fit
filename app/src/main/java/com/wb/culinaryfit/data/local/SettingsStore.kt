@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.wb.culinaryfit.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -20,7 +21,7 @@ private val Context.dataStore by preferencesDataStore("settings")
 @Singleton
 class SettingsStore @Inject constructor(@ApplicationContext private val context: Context) {
 
-    val serverUrl: Flow<String> = context.dataStore.data.map { it[SERVER_URL] ?: DEFAULT_SERVER_URL }
+    val serverUrl: Flow<String> = context.dataStore.data.map { it[SERVER_URL] ?: BuildConfig.SERVER_URL }
 
     suspend fun serverUrlNow(): String = serverUrl.first()
 
@@ -48,7 +49,5 @@ class SettingsStore @Inject constructor(@ApplicationContext private val context:
         val REMINDER_MINUTES = intPreferencesKey("reminder_minutes")
         val LAST_SYNC = stringPreferencesKey("last_sync")
         const val DEFAULT_REMINDER_MINUTES = 20 * 60
-        // The emulator's alias for the host machine; replace with your deployed URL in Settings.
-        const val DEFAULT_SERVER_URL = "http://10.0.2.2:8090"
     }
 }

@@ -44,6 +44,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SERVER_URL: ${{ vars.SERVER_URL }}   # repository variable; fills app/config/application-prod.properties
         run: |
           ./gradlew assembleRelease -PversionCode=${{ github.run_number }} -PversionName=$VERSION
           cp app/build/outputs/apk/release/app-release.apk "culinary-fit-v$VERSION.apk"

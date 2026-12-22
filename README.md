@@ -19,8 +19,12 @@ Kotlin + Jetpack Compose, Hilt, Retrofit/OkHttp, DataStore. Java 25, minSdk 29, 
 
 ## Server URL
 
-Set on the login screen (or Settings). Default `http://10.0.2.2:8090` is the emulator's alias for
-the host; on a phone use the deployed URL or the Tailscale address. Debug builds allow plain HTTP.
+Set at build time from `app/config`, like Spring profiles: debug builds use
+`application.properties` (`http://10.0.2.2:8090`, the emulator's alias for this machine); release
+builds layer `application-prod.properties` on top, whose `server.url=${SERVER_URL}` CI fills from the
+`SERVER_URL` repository variable (Settings → Secrets and variables → Actions → Variables; the
+Railway backend's URL, not a secret since it ships inside the APK). A local release build needs `SERVER_URL` set
+too. The login screen and Settings can still override the URL; debug builds allow plain HTTP.
 
 ## Samsung Health SDK
 
@@ -38,5 +42,5 @@ the next release can't install over the old one.
 ```sh
 keytool -genkeypair -v -keystore culinary-fit.jks -alias culinary-fit -keyalg RSA -keysize 4096 -validity 10000
 base64 -i culinary-fit.jks | gh secret set KEYSTORE_BASE64
-gh secret set KEYSTORE_PASSWORD   # then KEY_ALIAS (culinary-fit) and KEY_PASSWORD
+gh secret set KEYSTORE_PASSWORD   # then KEY_ALIAS (culinary-fit), KEY_PASSWORD
 ```
