@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.wb.culinaryfit.data.api.CulinaryRepository
 import com.wb.culinaryfit.data.api.DailySummary
 import com.wb.culinaryfit.data.api.FoodLogEntry
+import com.wb.culinaryfit.data.api.Loaded
 import com.wb.culinaryfit.data.api.MealPlanEntry
 import com.wb.culinaryfit.data.health.HealthSource
 import com.wb.culinaryfit.data.health.HealthStatus
@@ -61,18 +62,18 @@ class TodayViewModel @Inject constructor(
         healthStatus = health.status()
         healthConnected = runCatching { sync.run() }.getOrDefault(true) // a failed upload isn't a missing permission
         val today = LocalDate.now()
-        try {
-            val s = repo.summary(today)
-            val food = repo.foodLog(today)
-            val plan = repo.planFor(today)
-            summary = s.value
-            log = food.value
-            planId = plan.value?.id
-            planned = plan.value?.entries.orEmpty().filter { it.plannedDate == today.toString() }
-            cached = s.cached || food.cached || plan.cached
-        } catch (e: Exception) {
-            error = e.friendly()
-        }
+        // Each part loads on its own, so a missing profile (no summary) doesn't hide the meals.
+        val errors = mutableListOf<Throwable>()
+        suspend fun <T> load(fetch: suspend () -> Loaded<T>) = runCatching { fetch() }.onFailure { errors += it }.getOrNull()
+        val s = load { repo.summary(today) }
+        val food = load { repo.foodLog(today) }
+        val plan = load { repo.planFor(today) }
+        summary = s?.value
+        log = food?.value.orEmpty()
+        planId = plan?.value?.id
+        planned = plan?.value?.entries.orEmpty().filter { it.plannedDate == today.toString() }
+        cached = listOfNotNull(s, food, plan).any { it.cached }
+        error = errors.firstOrNull()?.friendly()
         loading = false
     }
 

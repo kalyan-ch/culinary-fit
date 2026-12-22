@@ -17,6 +17,8 @@ Build plan: the "Weight-loss fitness app: Android build plan" doc.
 
 Kotlin + Jetpack Compose, Hilt, Retrofit/OkHttp, DataStore. Java 25, minSdk 29, compileSdk 37.1.
 
+Fonts: Abhaya Libre Regular (headings) and Lora (text), bundled under the SIL OFL (`licenses/`).
+
 ## Server URL
 
 Set at build time from `app/config`, like Spring profiles: debug builds use

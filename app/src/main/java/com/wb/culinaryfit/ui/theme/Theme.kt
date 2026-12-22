@@ -56,18 +56,19 @@ private fun family(res: Int) = FontFamily(listOf(FontWeight.Normal, FontWeight.M
     Font(res, it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
 })
 
-private val Display = family(R.font.newsreader)
-private val Ui = family(R.font.inter)
+/** Abhaya Libre ships as static weights; only Regular is bundled, so headings stay at Normal. */
+private val Display = FontFamily(Font(R.font.abhaya_libre, FontWeight.Normal))
+private val Ui = family(R.font.lora)
 
-/** Newsreader for headings (display, headline, title large), Inter for everything else. */
+/** Abhaya Libre Regular for headings (display, headline, title large), Lora for everything else. */
 private val Type = Typography().run {
     copy(
         displayLarge = displayLarge.copy(fontFamily = Display), displayMedium = displayMedium.copy(fontFamily = Display),
         displaySmall = displaySmall.copy(fontFamily = Display),
-        headlineLarge = headlineLarge.copy(fontFamily = Display, fontWeight = FontWeight.Medium),
-        headlineMedium = headlineMedium.copy(fontFamily = Display, fontWeight = FontWeight.Medium),
-        headlineSmall = headlineSmall.copy(fontFamily = Display, fontWeight = FontWeight.Medium),
-        titleLarge = titleLarge.copy(fontFamily = Display, fontWeight = FontWeight.Medium),
+        headlineLarge = headlineLarge.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
+        headlineMedium = headlineMedium.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
+        headlineSmall = headlineSmall.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
+        titleLarge = titleLarge.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
         titleMedium = titleMedium.copy(fontFamily = Ui, fontWeight = FontWeight.SemiBold),
         titleSmall = titleSmall.copy(fontFamily = Ui, fontWeight = FontWeight.SemiBold),
         bodyLarge = bodyLarge.copy(fontFamily = Ui), bodyMedium = bodyMedium.copy(fontFamily = Ui),
