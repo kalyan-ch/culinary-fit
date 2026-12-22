@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.wb.culinaryfit.BuildConfig
 import com.wb.culinaryfit.ui.common.Notice
 import com.wb.culinaryfit.ui.common.Section
 import com.wb.culinaryfit.ui.common.oneDecimal
@@ -62,6 +64,13 @@ fun SettingsScreen(onBack: () -> Unit, onSignedOut: () -> Unit, vm: SettingsView
                 Text("Source: Health Connect. Samsung Health's own SDK comes once its library is added.")
                 Text("Last full sync: ${vm.lastSync ?: "never"}")
                 Button({ vm.syncNow() }) { Text("Sync now") }
+            }
+            Section("About") {
+                // Set per release by CI (versionName 0.1.<run>); local builds show 0.1.0.
+                Text("Culinary Fit ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})" +
+                    if (BuildConfig.DEBUG) " · debug" else "")
+                Text("Server: ${vm.serverUrl}", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedButton({ vm.signOut(onSignedOut) }) { Text("Sign out") }
         }

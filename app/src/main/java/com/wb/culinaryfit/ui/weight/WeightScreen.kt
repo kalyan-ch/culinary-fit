@@ -25,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wb.culinaryfit.data.api.CulinaryRepository
+import com.wb.culinaryfit.data.api.Progress
 import com.wb.culinaryfit.ui.common.EmptyState
 import com.wb.culinaryfit.ui.common.Loading
 import com.wb.culinaryfit.ui.common.Notice
@@ -54,11 +55,15 @@ class WeightViewModel @Inject constructor(repo: CulinaryRepository) : ViewModel(
         private set
     var loading by mutableStateOf(true)
         private set
+    var progress by mutableStateOf<Progress?>(null)
+        private set
 
     init {
         viewModelScope.launch {
             val today = LocalDate.now()
             try {
+                // Progress needs a profile; without one the goal card just doesn't show.
+                progress = runCatching { repo.progress(today).value }.getOrNull()
                 val loaded = repo.weights(today.minusDays(89), today)
                 points = movingAverage(loaded.value.map { LocalDate.parse(it.measuredOn) to it.weightKg })
                 if (loaded.cached) note = "Offline — showing the last synced weigh-ins"
@@ -76,6 +81,7 @@ fun WeightScreen(vm: WeightViewModel = hiltViewModel()) {
     Scaffold(topBar = { TopAppBar(title = { Text("Weight") }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             vm.note?.let { Notice(it) }
+            vm.progress?.let { GoalCard(it) }
             val points = vm.points
             if (vm.loading) {
                 Loading()
@@ -120,5 +126,48 @@ private fun WeightChart(points: List<WeightPoint>, modifier: Modifier) {
             if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y)
         }
         drawPath(path, line, style = Stroke(2.dp.toPx()))
+    }
+}
+
+private val REACH = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy")
+
+/** When the plan's goal weight is reached: at the planned deficit, and at the recently logged one. */
+@Composable
+private fun GoalCard(p: Progress) {
+    Section("Goal") {
+        val goal = p.goalWeightKg
+        if (goal == null) {
+            Text("Set a goal weight on your meal plan in Culinary Code to see when you'll reach it.")
+            return@Section
+        }
+        Text("${goal.oneDecimal()} kg", style = MaterialTheme.typography.headlineMedium)
+        Text("${(p.currentWeightKg - goal).let { if (it >= 0) it.oneDecimal() + " kg to lose" else (-it).oneDecimal() + " kg to gain" }}" +
+            (p.planName?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+        Estimate("As planned", "${p.targetKcal} kcal a day vs ${p.maintenanceKcal} to maintain", p.planned)
+        val recent = p.recent
+        if (recent == null) {
+            Text("Log a few days of food to see the date at your actual pace.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Estimate("At your recent pace", "over the last ${recent.basedOnDays} logged days", recent)
+        }
+    }
+}
+
+@Composable
+private fun Estimate(title: String, basis: String, e: com.wb.culinaryfit.data.api.Estimate) {
+    val deficit = if (e.dailyDeficitKcal >= 0) "${e.dailyDeficitKcal} kcal a day under" else "${-e.dailyDeficitKcal} kcal a day over"
+    Column {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(
+            when {
+                e.days == 0 -> "You're there"
+                e.reachBy != null -> "${LocalDate.parse(e.reachBy).format(REACH)} · ${e.days} days"
+                else -> "Not at this rate: it moves away from the goal"
+            },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text("$deficit, $basis", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

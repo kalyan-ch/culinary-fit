@@ -108,9 +108,24 @@ data class WorkoutDto(
     val kcal: Int? = null, val distanceM: Int? = null,
 )
 
+/** Reaching the goal weight at one daily deficit; days and reachBy are null when it moves away from it. */
+@Serializable
+data class Estimate(val dailyDeficitKcal: Int, val days: Int? = null, val reachBy: String? = null, val basedOnDays: Int)
+
+/** Where the user stands against their plan's goal weight; recent is null until a few days are logged. */
+@Serializable
+data class Progress(
+    val currentWeightKg: Double, val weighedOn: String? = null, val goalWeightKg: Double? = null,
+    val goal: String, val planName: String? = null, val maintenanceKcal: Int, val targetKcal: Int,
+    val planned: Estimate, val recent: Estimate? = null,
+)
+
 interface CulinaryApi {
     @GET("api/v1/daily-summary")
     suspend fun dailySummary(@Query("date") date: String): DailySummary
+
+    @GET("api/v1/progress")
+    suspend fun progress(@Query("date") date: String): Progress
 
     @GET("api/v1/food-log")
     suspend fun foodLog(@Query("date") date: String): List<FoodLogEntry>

@@ -30,6 +30,9 @@ class CulinaryRepository @Inject constructor(val api: CulinaryApi, private val c
         plan?.let { api.mealPlan(it.id) }
     }
 
+    suspend fun progress(day: LocalDate) =
+        cached("progress-$day", Progress.serializer()) { api.progress(day.toString()) }
+
     suspend fun weights(from: LocalDate, to: LocalDate) =
         cached("weights", ListSerializer(WeightDto.serializer())) { api.weights(from.toString(), to.toString()) }
 
