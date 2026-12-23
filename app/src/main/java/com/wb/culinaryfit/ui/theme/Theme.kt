@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.wb.culinaryfit.R
 
@@ -55,45 +56,50 @@ private val Dark = darkColorScheme(
 )
 
 /** Handoff tokens with no Material slot. Read them through [AppColors.current]. */
-data class AppColors(val eaten: Color, val navBar: Color, val protein: Color, val fiber: Color) {
+data class AppColors(
+    val eaten: Color, val onEaten: Color, val navBar: Color, val protein: Color, val fiber: Color,
+    val plateRim: Color, val plateShadow: Color, val plateWell: Color, val plateCenter: Color, val cutlery: Color,
+) {
     companion object {
         val current: AppColors
             @Composable @ReadOnlyComposable get() = LocalAppColors.current
     }
 }
 
-private val LightApp = AppColors(eaten = Color(0xFFC27D00), navBar = Color(0xFFFFFFFF),
-    protein = Color(0xFF0F7F73), fiber = Color(0xFF6B4FC4))
-private val DarkApp = AppColors(eaten = Color(0xFFFFC145), navBar = Color(0xFF14233A),
-    protein = Color(0xFF5FC9B8), fiber = Color(0xFFB9A5F5))
+private val LightApp = AppColors(
+    eaten = Color(0xFFC27D00), onEaten = Color(0xFF0F1A30), navBar = Color(0xFFFFFFFF),
+    protein = Color(0xFF0F7F73), fiber = Color(0xFF6B4FC4),
+    plateRim = Color(0xFFFFFFFF), plateShadow = Color(0xFFBCC9DC), plateWell = Color(0xFFEDF2F9),
+    plateCenter = Color(0xFFFFFFFF), cutlery = Color(0xFF8496B0),
+)
+private val DarkApp = AppColors(
+    eaten = Color(0xFFFFC145), onEaten = Color(0xFF241800), navBar = Color(0xFF14233A),
+    protein = Color(0xFF5FC9B8), fiber = Color(0xFFB9A5F5),
+    plateRim = Color(0xFF2F4668), plateShadow = Color(0xFF091220), plateWell = Color(0xFF1B2C46),
+    plateCenter = Color(0xFF0F1B2D), cutlery = Color(0xFF8496B0),
+)
 
 private val LocalAppColors = staticCompositionLocalOf { DarkApp }
 
-/** One variable font file per family, instanced at each weight. */
+/** Gabarito, the design's typeface: one variable file, instanced at each weight used. */
 @OptIn(ExperimentalTextApi::class)
-private fun family(res: Int) = FontFamily(listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold).map {
-    Font(res, it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
+private val Gabarito = FontFamily(listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map {
+    Font(R.font.gabarito, it, variationSettings = FontVariation.Settings(FontVariation.weight(it.weight)))
 })
 
-/** Abhaya Libre ships as static weights; only Regular is bundled, so headings stay at Normal. */
-private val Display = FontFamily(Font(R.font.abhaya_libre, FontWeight.Normal))
-private val Ui = family(R.font.lora)
-
-/** Abhaya Libre Regular for headings (display, headline, title large), Lora for everything else. */
+/** Gabarito throughout; headings bold, as in the Today design. */
 private val Type = Typography().run {
+    fun TextStyle.g(weight: FontWeight? = null) = copy(fontFamily = Gabarito, fontWeight = weight ?: fontWeight)
     copy(
-        displayLarge = displayLarge.copy(fontFamily = Display), displayMedium = displayMedium.copy(fontFamily = Display),
-        displaySmall = displaySmall.copy(fontFamily = Display),
-        headlineLarge = headlineLarge.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
-        headlineMedium = headlineMedium.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
-        headlineSmall = headlineSmall.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
-        titleLarge = titleLarge.copy(fontFamily = Display, fontWeight = FontWeight.Normal),
-        titleMedium = titleMedium.copy(fontFamily = Ui, fontWeight = FontWeight.SemiBold),
-        titleSmall = titleSmall.copy(fontFamily = Ui, fontWeight = FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(fontFamily = Ui), bodyMedium = bodyMedium.copy(fontFamily = Ui),
-        bodySmall = bodySmall.copy(fontFamily = Ui),
-        labelLarge = labelLarge.copy(fontFamily = Ui), labelMedium = labelMedium.copy(fontFamily = Ui),
-        labelSmall = labelSmall.copy(fontFamily = Ui),
+        displayLarge = displayLarge.g(FontWeight.Bold), displayMedium = displayMedium.g(FontWeight.Bold),
+        displaySmall = displaySmall.g(FontWeight.Bold),
+        headlineLarge = headlineLarge.g(FontWeight.Bold), headlineMedium = headlineMedium.g(FontWeight.Bold),
+        headlineSmall = headlineSmall.g(FontWeight.Bold),
+        titleLarge = titleLarge.g(FontWeight.Bold), titleMedium = titleMedium.g(FontWeight.SemiBold),
+        titleSmall = titleSmall.g(FontWeight.SemiBold),
+        bodyLarge = bodyLarge.g(), bodyMedium = bodyMedium.g(), bodySmall = bodySmall.g(),
+        labelLarge = labelLarge.g(FontWeight.Medium), labelMedium = labelMedium.g(FontWeight.Medium),
+        labelSmall = labelSmall.g(FontWeight.Medium),
     )
 }
 

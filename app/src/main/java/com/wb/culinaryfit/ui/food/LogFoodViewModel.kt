@@ -3,6 +3,7 @@ package com.wb.culinaryfit.ui.food
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wb.culinaryfit.data.api.CulinaryRepository
@@ -19,11 +20,15 @@ import java.time.LocalTime
 import javax.inject.Inject
 
 @HiltViewModel
-class LogFoodViewModel @Inject constructor(private val repo: CulinaryRepository) : ViewModel() {
+class LogFoodViewModel @Inject constructor(
+    private val repo: CulinaryRepository,
+    saved: SavedStateHandle,
+) : ViewModel() {
 
     private val today = LocalDate.now()
 
-    var mealType by mutableStateOf(guessMeal(LocalTime.now()))
+    /** The meal tapped on Today, else a guess from the time of day. */
+    var mealType by mutableStateOf(saved.get<String>("meal") ?: guessMeal(LocalTime.now()))
     var servings by mutableStateOf("1")
     var query by mutableStateOf("")
         private set
