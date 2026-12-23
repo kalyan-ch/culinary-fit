@@ -6,7 +6,7 @@ Build plan: the "Weight-loss fitness app: Android build plan" doc.
 ## Download
 
 <!-- latest-release -->
-**[Download culinary-fit v0.2.0 (APK)](https://github.com/kalyan-ch/culinary-fit/releases/download/v0.2.0/culinary-fit-v0.2.0.apk)** · [all releases](https://github.com/kalyan-ch/culinary-fit/releases)
+**[Download culinary-fit v0.2.1 (APK)](https://github.com/kalyan-ch/culinary-fit/releases/download/v0.2.1/culinary-fit-v0.2.1.apk)** · [all releases](https://github.com/kalyan-ch/culinary-fit/releases)
 <!-- /latest-release -->
 
 ## Build
