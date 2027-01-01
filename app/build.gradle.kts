@@ -4,10 +4,14 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("org.jetbrains.kotlin.plugin.parcelize") // the Samsung SDK needs it
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
+// Samsung's SDK isn't in git, so builds without it (CI) leave out src/samsung and offer Health Connect only.
+val samsungSdk = fileTree("libs") { include("samsung-health-data-api-*.aar") }
 
 android {
     namespace = "com.wb.culinaryfit"
@@ -36,6 +40,8 @@ android {
     buildTypes {
         release { signingConfig = signingConfigs.findByName("release") }
     }
+
+    if (!samsungSdk.isEmpty) sourceSets["main"].kotlin.directories.add("src/samsung/java")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_25
@@ -96,6 +102,11 @@ dependencies {
     implementation(libs.credentials)
     implementation(libs.credentials.play.services)
     implementation(libs.google.id)
+
+    if (!samsungSdk.isEmpty) {
+        implementation(samsungSdk)
+        implementation(libs.gson) // the SDK's own dependency; an .aar file doesn't bring it along
+    }
 
     testImplementation(libs.junit)
 }

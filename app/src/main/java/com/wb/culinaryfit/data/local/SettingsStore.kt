@@ -44,9 +44,21 @@ class SettingsStore @Inject constructor(@ApplicationContext private val context:
         context.dataStore.edit { it[LAST_SYNC] = day.toString() }
     }
 
+    /** The [HealthSource][com.wb.culinaryfit.data.health.HealthSource] the user picked; null until they do. */
+    val healthSource: Flow<String?> = context.dataStore.data.map { it[HEALTH_SOURCE] }
+
+    /** Also forgets the last sync, so the new source is backfilled from the start. */
+    suspend fun setHealthSource(name: String) {
+        context.dataStore.edit {
+            it[HEALTH_SOURCE] = name
+            it.remove(LAST_SYNC)
+        }
+    }
+
     private companion object {
         val SERVER_URL = stringPreferencesKey("server_url")
         val REMINDER_MINUTES = intPreferencesKey("reminder_minutes")
+        val HEALTH_SOURCE = stringPreferencesKey("health_source")
         val LAST_SYNC = stringPreferencesKey("last_sync")
         const val DEFAULT_REMINDER_MINUTES = 20 * 60
     }

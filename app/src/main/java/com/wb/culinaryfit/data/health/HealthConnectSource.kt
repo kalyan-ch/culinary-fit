@@ -18,6 +18,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import java.time.LocalDate
 import java.time.Period
 import java.time.ZoneId
@@ -30,7 +31,9 @@ import kotlin.reflect.KClass
 @Singleton
 class HealthConnectSource @Inject constructor(@ApplicationContext private val context: Context) : HealthSource {
 
-    override val name = "health_connect"
+    override val name = NAME
+    override val label = "Health Connect"
+    override val connectHint = "In Samsung Health, turn on sharing to Health Connect too."
 
     private val client by lazy { HealthConnectClient.getOrCreate(context) }
 
@@ -47,13 +50,13 @@ class HealthConnectSource @Inject constructor(@ApplicationContext private val co
         HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND,
     )
 
-    override fun status() = when (HealthConnectClient.getSdkStatus(context)) {
-        HealthConnectClient.SDK_AVAILABLE -> HealthStatus.Available
-        HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> HealthStatus.UpdateRequired
-        else -> HealthStatus.NotInstalled
+    override suspend fun problem() = when (HealthConnectClient.getSdkStatus(context)) {
+        HealthConnectClient.SDK_AVAILABLE -> null
+        HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "Update Health Connect to read health data."
+        else -> "Install Health Connect to read steps, calories, workouts and weight."
     }
 
-    override suspend fun hasPermissions() = status() == HealthStatus.Available &&
+    override suspend fun hasPermissions() = problem() == null &&
         client.permissionController.getGrantedPermissions().containsAll(required)
 
     /** One row per day that has any steps or calories; empty days are skipped, not sent as zeros. */
@@ -120,11 +123,15 @@ class HealthConnectSource @Inject constructor(@ApplicationContext private val co
         ExerciseSessionRecord.EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING -> "hiit"
         else -> "workout"
     }
+
+    companion object {
+        const val NAME = "health_connect"
+    }
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class HealthModule {
-    @Binds
+    @Binds @IntoSet
     abstract fun healthSource(source: HealthConnectSource): HealthSource
 }

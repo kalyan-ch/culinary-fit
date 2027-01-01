@@ -1,5 +1,6 @@
 package com.wb.culinaryfit.ui.today
 
+import android.app.Activity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,12 +12,13 @@ import com.wb.culinaryfit.data.api.FoodLogEntry
 import com.wb.culinaryfit.data.api.Loaded
 import com.wb.culinaryfit.data.api.MealPlanEntry
 import com.wb.culinaryfit.data.health.HealthSource
-import com.wb.culinaryfit.data.health.HealthStatus
+import com.wb.culinaryfit.data.health.HealthSources
 import com.wb.culinaryfit.data.local.SettingsStore
 import com.wb.culinaryfit.data.sync.HealthSync
 import com.wb.culinaryfit.data.sync.WorkScheduler
 import com.wb.culinaryfit.ui.common.friendly
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
@@ -25,7 +27,7 @@ import javax.inject.Inject
 class TodayViewModel @Inject constructor(
     private val repo: CulinaryRepository,
     private val sync: HealthSync,
-    val health: HealthSource,
+    private val sources: HealthSources,
     private val settings: SettingsStore,
     scheduler: WorkScheduler,
 ) : ViewModel() {
@@ -40,7 +42,10 @@ class TodayViewModel @Inject constructor(
         private set
     var healthConnected by mutableStateOf(true)
         private set
-    var healthStatus by mutableStateOf(HealthStatus.Available)
+    /** The source in use, and why it can't be read (null when it can). */
+    var health by mutableStateOf<HealthSource?>(null)
+        private set
+    var healthProblem by mutableStateOf<String?>(null)
         private set
     var cached by mutableStateOf(false)
         private set
@@ -52,14 +57,20 @@ class TodayViewModel @Inject constructor(
     init {
         scheduler.scheduleSync()
         viewModelScope.launch { scheduler.scheduleReminder(settings.reminderTime()) }
-        refresh()
+        // Loads at once, and again when another source is picked in Settings.
+        viewModelScope.launch {
+            sources.current.collect {
+                health = it
+                refresh()
+            }
+        }
     }
 
     /** Uploads fresh health data first, so the server's summary includes it. */
     fun refresh() = viewModelScope.launch {
         loading = true
         error = null
-        healthStatus = health.status()
+        healthProblem = sources.current.first().problem()
         healthConnected = runCatching { sync.run() }.getOrDefault(true) // a failed upload isn't a missing permission
         val today = LocalDate.now()
         // Each part loads on its own, so a missing profile (no summary) doesn't hide the meals.
@@ -76,6 +87,9 @@ class TodayViewModel @Inject constructor(
         error = errors.firstOrNull()?.friendly()
         loading = false
     }
+
+    /** For sources that ask for permission themselves; Health Connect's request is launched by the screen. */
+    fun connect(activity: Activity) = act { health?.requestPermissions(activity) }
 
     /** Eaten ↔ not eaten for a planned meal; "not eaten" deletes the log entry it made. */
     fun toggleEaten(entry: MealPlanEntry) = act {

@@ -25,9 +25,9 @@ class PrivacyPolicyActivity : ComponentActivity() {
                         Text("How Culinary Fit uses health data", style = MaterialTheme.typography.headlineSmall)
                         Text(
                             "Culinary Fit reads your steps, active calories, exercise sessions, distance and weight " +
-                                "from Health Connect. It uploads them only to the Culinary Code server you sign in to, " +
+                                "from Health Connect or Samsung Health. It uploads them only to the Culinary Code server you sign in to, " +
                                 "where they are used to show your daily calorie budget, workouts and weight trend. " +
-                                "Nothing is shared with anyone else, and the app never writes to Health Connect.",
+                                "Nothing is shared with anyone else, and the app never writes to either of them.",
                             Modifier.padding(top = 16.dp),
                         )
                     }

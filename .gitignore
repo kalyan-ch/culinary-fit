@@ -7,3 +7,4 @@ local.properties
 captures/
 .kotlin/
 app/libs/*.aar
+samsung-health-data-sdk-*.zip

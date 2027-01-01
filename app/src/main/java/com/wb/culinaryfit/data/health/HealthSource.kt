@@ -1,7 +1,14 @@
 package com.wb.culinaryfit.data.health
 
+import android.app.Activity
+import com.wb.culinaryfit.data.local.SettingsStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
 
 data class DayActivity(val day: LocalDate, val steps: Int, val activeKcal: Int)
 
@@ -16,27 +23,44 @@ data class WorkoutSession(
 
 data class WeighIn(val day: LocalDate, val kg: Double)
 
-enum class HealthStatus { Available, UpdateRequired, NotInstalled }
-
-/**
- * Where activity and weight come from. Health Connect today; Samsung's own SDK slots in
- * behind this once its .aar is in app/libs. All ranges are inclusive local days.
- */
+/** Where activity and weight come from; the user picks one in Settings. All ranges are inclusive local days. */
 interface HealthSource {
-    /** Sent to the server as each row's source. */
+    /** Sent to the server as each row's source, and stored as the user's choice. */
     val name: String
 
-    fun status(): HealthStatus
+    /** What the user calls it. */
+    val label: String
 
-    /** Every permission to ask for, including optional ones (history, background). */
-    val permissions: Set<String>
+    /** Extra setup to mention next to the connect button. */
+    val connectHint: String
+
+    /** Why it can't be read at all, in words for the user; null when it's ready to connect or read. */
+    suspend fun problem(): String?
 
     /** True when the reads the app can't work without are granted. */
     suspend fun hasPermissions(): Boolean
+
+    /** Health Connect permissions to launch its own request with; empty when [requestPermissions] asks instead. */
+    val permissions: Set<String> get() = emptySet()
+
+    suspend fun requestPermissions(activity: Activity) {}
 
     suspend fun dailyActivity(from: LocalDate, to: LocalDate): List<DayActivity>
 
     suspend fun workouts(from: LocalDate, to: LocalDate): List<WorkoutSession>
 
     suspend fun weights(from: LocalDate, to: LocalDate): List<WeighIn>
+}
+
+/** Every source in this build, and the one in use: the user's pick, or Health Connect until they pick. */
+@Singleton
+class HealthSources @Inject constructor(
+    sources: Set<@JvmSuppressWildcards HealthSource>,
+    settings: SettingsStore,
+) {
+    val all = sources.sortedBy { it.label }
+
+    val current: Flow<HealthSource> = settings.healthSource.distinctUntilChanged().map { picked ->
+        all.firstOrNull { it.name == picked } ?: all.first { it.name == HealthConnectSource.NAME }
+    }
 }

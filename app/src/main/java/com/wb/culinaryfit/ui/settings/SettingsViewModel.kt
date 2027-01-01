@@ -9,6 +9,8 @@ import com.wb.culinaryfit.data.api.AuthRepository
 import com.wb.culinaryfit.data.api.CulinaryApi
 import com.wb.culinaryfit.data.api.Profile
 import com.wb.culinaryfit.data.api.ProfileRequest
+import com.wb.culinaryfit.data.health.HealthSource
+import com.wb.culinaryfit.data.health.HealthSources
 import com.wb.culinaryfit.data.local.SettingsStore
 import com.wb.culinaryfit.data.sync.HealthSync
 import com.wb.culinaryfit.data.sync.WorkScheduler
@@ -24,6 +26,7 @@ class SettingsViewModel @Inject constructor(
     private val settings: SettingsStore,
     private val api: CulinaryApi,
     private val sync: HealthSync,
+    private val sources: HealthSources,
     private val scheduler: WorkScheduler,
 ) : ViewModel() {
 
@@ -33,11 +36,15 @@ class SettingsViewModel @Inject constructor(
     var earnBack by mutableStateOf<Float?>(null)
     var lastSync by mutableStateOf<String?>(null)
         private set
+    val healthSources get() = sources.all
+    var healthSource by mutableStateOf<HealthSource?>(null)
+        private set
     var message by mutableStateOf<String?>(null)
         private set
     private var profile: Profile? = null
 
     init {
+        viewModelScope.launch { sources.current.collect { healthSource = it } }
         viewModelScope.launch {
             serverUrl = settings.serverUrlNow()
             reminder = settings.reminderTime().toString()
@@ -65,8 +72,13 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun syncNow() = launch("Synced") {
-        if (!sync.run()) error("Connect Health Connect from the Today screen first")
+        if (!sync.run()) error("Connect ${healthSource?.label} from the Today screen first")
         lastSync = settings.lastSync()?.toString()
+    }
+
+    fun pickSource(source: HealthSource) = launch("Now reading from ${source.label}. Go to Today to connect it.") {
+        sync.switchSource(source.name)
+        lastSync = null
     }
 
     fun signOut(onDone: () -> Unit) = viewModelScope.launch {

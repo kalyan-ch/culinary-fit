@@ -6,8 +6,9 @@ import com.wb.culinaryfit.data.api.WeightBatch
 import com.wb.culinaryfit.data.api.WeightRequest
 import com.wb.culinaryfit.data.api.WorkoutBatch
 import com.wb.culinaryfit.data.api.WorkoutRequest
-import com.wb.culinaryfit.data.health.HealthSource
+import com.wb.culinaryfit.data.health.HealthSources
 import com.wb.culinaryfit.data.local.SettingsStore
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Duration
@@ -22,7 +23,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class HealthSync @Inject constructor(
-    private val source: HealthSource,
+    private val sources: HealthSources,
     private val api: CulinaryApi,
     private val settings: SettingsStore,
 ) {
@@ -30,6 +31,7 @@ class HealthSync @Inject constructor(
 
     /** False when health permissions aren't granted, so there was nothing to read. */
     suspend fun run(today: LocalDate = LocalDate.now()): Boolean = running.withLock {
+        val source = sources.current.first()
         if (!source.hasPermissions()) return false
         val from = maxOf(settings.lastSync()?.minusDays(1) ?: LocalDate.MIN, today.minusDays(BACKFILL_DAYS - 1))
 
@@ -46,6 +48,9 @@ class HealthSync @Inject constructor(
         settings.setLastSync(today)
         true
     }
+
+    /** Waits for a running sync, which would otherwise mark the new source as already synced. */
+    suspend fun switchSource(name: String) = running.withLock { settings.setHealthSource(name) }
 
     private companion object {
         const val BACKFILL_DAYS = 90L

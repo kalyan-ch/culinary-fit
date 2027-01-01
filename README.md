@@ -29,7 +29,13 @@ the URL; debug builds allow plain HTTP.
 
 ## Samsung Health SDK
 
-Not checked in. Download Samsung Health Data SDK v1.1.0 and put the `.aar` in `app/libs/` (Phase 3).
+Not checked in. Download Samsung Health Data SDK v1.1.0 and put its `.aar` in `app/libs/`. Builds that
+have it compile `app/src/samsung` and offer Samsung Health under Settings › Health data; builds
+without it, including the CI releases, offer Health Connect only.
+
+The app isn't registered with Samsung, so turn on developer mode on the phone: Samsung Health ›
+Settings › About Samsung Health, tap the version about 10 times, then open Developer mode (Samsung
+Health Data SDK) and turn on Developer Mode for Data Read. The SDK doesn't run on emulators.
 
 ## Releases
 

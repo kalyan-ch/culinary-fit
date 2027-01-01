@@ -2,6 +2,7 @@ package com.wb.culinaryfit.ui.today
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -47,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import androidx.health.connect.client.PermissionController
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.wb.culinaryfit.data.api.DailySummary
-import com.wb.culinaryfit.data.health.HealthStatus
 import com.wb.culinaryfit.ui.common.DesignIcons
 import com.wb.culinaryfit.ui.common.Notice
 import com.wb.culinaryfit.ui.common.Section
@@ -66,6 +66,7 @@ fun TodayScreen(onOpenSettings: () -> Unit, onLogFood: (meal: String?) -> Unit, 
     val healthPermissions = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract(),
     ) { vm.refresh() }
+    val activity = LocalActivity.current
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -87,15 +88,16 @@ fun TodayScreen(onOpenSettings: () -> Unit, onLogFood: (meal: String?) -> Unit, 
         if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         vm.error?.let { Notice(it, error = true) }
         if (vm.cached) Notice("Offline — showing the last synced numbers")
-        when {
-            vm.healthStatus == HealthStatus.NotInstalled ->
-                Notice("Install Health Connect to read steps, calories, workouts and weight.")
-            vm.healthStatus == HealthStatus.UpdateRequired -> Notice("Update Health Connect to read health data.")
-            !vm.healthConnected -> Section("Connect your health data") {
-                Text("Allow Culinary Fit to read steps, active calories, workouts and weight from Health Connect. " +
-                    "In Samsung Health, turn on sharing to Health Connect too.")
-                Button({ healthPermissions.launch(vm.health.permissions) }) { Text("Connect Health Connect") }
-            }
+        val problem = vm.healthProblem
+        val health = vm.health
+        if (problem != null) Notice(problem)
+        else if (health != null && !vm.healthConnected) Section("Connect your health data") {
+            Text("Allow Culinary Fit to read steps, active calories, workouts and weight from ${health.label}. " +
+                health.connectHint)
+            Button({
+                if (health.permissions.isEmpty()) activity?.let(vm::connect)
+                else healthPermissions.launch(health.permissions)
+            }) { Text("Connect ${health.label}") }
         }
 
         vm.summary?.let { s ->
