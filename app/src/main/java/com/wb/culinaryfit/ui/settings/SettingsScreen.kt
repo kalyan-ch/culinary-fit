@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -22,7 +20,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.wb.culinaryfit.BuildConfig
@@ -64,20 +61,7 @@ fun SettingsScreen(onBack: () -> Unit, onSignedOut: () -> Unit, vm: SettingsView
                 }
             }
             Section("Health data") {
-                if (vm.healthSources.size == 1) Text("Source: ${vm.healthSources.single().label}")
-                else vm.healthSources.forEach { source ->
-                    val selected = source == vm.healthSource
-                    Row(
-                        Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton) {
-                            if (!selected) vm.pickSource(source)
-                        }.padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        RadioButton(selected, onClick = null)
-                        Text(source.label)
-                    }
-                }
+                vm.healthSource?.let { Text("Source: ${it.label}") }
                 Text("Last full sync: ${vm.lastSync ?: "never"}")
                 Button({ vm.syncNow() }) { Text("Sync now") }
             }

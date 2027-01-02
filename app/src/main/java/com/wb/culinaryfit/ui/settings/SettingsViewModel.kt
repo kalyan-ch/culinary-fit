@@ -36,7 +36,6 @@ class SettingsViewModel @Inject constructor(
     var earnBack by mutableStateOf<Float?>(null)
     var lastSync by mutableStateOf<String?>(null)
         private set
-    val healthSources get() = sources.all
     var healthSource by mutableStateOf<HealthSource?>(null)
         private set
     var message by mutableStateOf<String?>(null)
@@ -68,17 +67,12 @@ class SettingsViewModel @Inject constructor(
     fun saveEarnBack() = launch("Earn-back saved") {
         val p = profile ?: return@launch
         val factor = Math.round((earnBack ?: return@launch) * 10) / 10.0
-        api.saveProfile(ProfileRequest(p.sex, p.age, p.heightCm, p.weightKg, p.activity, p.goal, p.diets, factor))
+        api.saveProfile(ProfileRequest(p.sex, p.age, p.heightCm, p.weightKg, p.activity, p.diets, factor))
     }
 
     fun syncNow() = launch("Synced") {
         if (!sync.run()) error("Connect ${healthSource?.label} from the Today screen first")
         lastSync = settings.lastSync()?.toString()
-    }
-
-    fun pickSource(source: HealthSource) = launch("Now reading from ${source.label}. Go to Today to connect it.") {
-        sync.switchSource(source.name)
-        lastSync = null
     }
 
     fun signOut(onDone: () -> Unit) = viewModelScope.launch {

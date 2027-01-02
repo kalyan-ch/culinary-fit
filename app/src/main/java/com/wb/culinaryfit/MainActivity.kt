@@ -47,12 +47,12 @@ import com.wb.culinaryfit.data.api.AuthRepository
 import com.wb.culinaryfit.ui.food.LogFoodScreen
 import com.wb.culinaryfit.ui.login.LoginScreen
 import com.wb.culinaryfit.ui.plan.PlanScreen
+import com.wb.culinaryfit.ui.profile.ProfileScreen
 import com.wb.culinaryfit.ui.settings.SettingsScreen
 import com.wb.culinaryfit.ui.theme.AppColors
 import com.wb.culinaryfit.ui.theme.CulinaryFitTheme
 import com.wb.culinaryfit.ui.today.TodayScreen
 import com.wb.culinaryfit.ui.weight.WeightScreen
-import com.wb.culinaryfit.ui.workouts.WorkoutsScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -74,12 +74,12 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private val TABS = listOf(
     Tab("today", "Today", DesignIcons.Today),
-    Tab("workouts", "Workouts", DesignIcons.Workouts),
+    Tab("you", "You", DesignIcons.Person),
     Tab("weight", "Weight", DesignIcons.Weight),
     Tab("plan", "Plan", DesignIcons.Plan),
 )
 
-/** Today, Workouts, then Log food as a saffron button in the middle, then Weight and Plan. */
+/** Today, You, then Log food as a saffron button in the middle, then Weight and Plan. */
 @Composable
 private fun BottomBar(route: String?, onTab: (String) -> Unit, onLogFood: () -> Unit) {
     val itemColors = NavigationBarItemDefaults.colors(
@@ -154,7 +154,7 @@ private fun AppNav(auth: AuthRepository) {
                     onLogFood = { meal -> nav.navigate(if (meal == null) "log-food" else "log-food?meal=$meal") },
                 )
             }
-            composable("workouts") { WorkoutsScreen() }
+            composable("you") { ProfileScreen() }
             composable("weight") { WeightScreen() }
             composable("plan") { PlanScreen() }
             // ?meal= preselects the meal, from Today's meal circles.

@@ -22,10 +22,10 @@ object DesignIcons {
         }.build()
 
     val Today = icon("today", true, paths = arrayOf("M12 3 3 10.8V21h6.5v-6h5v6H21V10.8z"))
-    val Workouts = icon("workouts", false, paths = arrayOf("M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"))
     val Weight = icon("weight", false, paths = arrayOf(
         "M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z", "M8 10.5a5.5 5.5 0 0 1 8 0M12 12.5l1.5-3"))
     val Plan = icon("plan", false, paths = arrayOf("M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"))
+    val Person = icon("person", false, paths = arrayOf("M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0", "M4.5 20a7.5 7.5 0 0 1 15 0"))
     val Add = icon("add", false, 2.8f, "M12 5v14M5 12h14")
     val Refresh = icon("refresh", false, paths = arrayOf("M20 12a8 8 0 1 1-2.4-5.7L20 8.5", "M20 4v4.5h-4.5"))
     val Settings = icon("settings", false, paths = arrayOf(

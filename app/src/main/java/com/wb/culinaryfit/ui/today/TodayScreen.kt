@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -62,7 +63,10 @@ private val MEALS = listOf("breakfast" to "Breakfast", "lunch" to "Lunch", "dinn
  * per meal, and protein, fiber and budget in one panel. Log food lives in the navigation bar.
  */
 @Composable
-fun TodayScreen(onOpenSettings: () -> Unit, onLogFood: (meal: String?) -> Unit, vm: TodayViewModel = hiltViewModel()) {
+fun TodayScreen(
+    onOpenSettings: () -> Unit, onLogFood: (meal: String?) -> Unit,
+    vm: TodayViewModel = hiltViewModel(),
+) {
     val healthPermissions = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract(),
     ) { vm.refresh() }
@@ -88,16 +92,20 @@ fun TodayScreen(onOpenSettings: () -> Unit, onLogFood: (meal: String?) -> Unit, 
         if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         vm.error?.let { Notice(it, error = true) }
         if (vm.cached) Notice("Offline — showing the last synced numbers")
-        val problem = vm.healthProblem
-        val health = vm.health
-        if (problem != null) Notice(problem)
-        else if (health != null && !vm.healthConnected) Section("Connect your health data") {
-            Text("Allow Culinary Fit to read steps, active calories, workouts and weight from ${health.label}. " +
-                health.connectHint)
-            Button({
-                if (health.permissions.isEmpty()) activity?.let(vm::connect)
-                else healthPermissions.launch(health.permissions)
-            }) { Text("Connect ${health.label}") }
+        if (!vm.healthConnected || vm.changingSource) Section("Where should your health data come from?") {
+            Text("Culinary Fit reads steps, active calories, workouts and weight from the one you choose.")
+            vm.healthChoices.forEach { (source, problem) ->
+                Button({
+                    activity?.let { vm.connect(source, it) }
+                    if (source.permissions.isNotEmpty()) healthPermissions.launch(source.permissions)
+                }, Modifier.fillMaxWidth(), enabled = problem == null) { Text(source.label) }
+                Text(problem ?: source.connectHint, style = MaterialTheme.typography.bodySmall, color = muted)
+            }
+            if (vm.healthConnected) TextButton({ vm.changingSource = false }) { Text("Cancel") }
+        } else if (vm.healthChoices.size > 1) Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Health data from ${vm.healthSource?.label}", Modifier.weight(1f), color = muted,
+                style = MaterialTheme.typography.bodySmall)
+            TextButton({ vm.changingSource = true }) { Text("Change") }
         }
 
         vm.summary?.let { s ->

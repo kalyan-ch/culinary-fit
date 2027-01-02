@@ -29,7 +29,8 @@ import java.text.NumberFormat
 private const val W = 390f
 private const val H = 290f
 private val CENTER = Offset(195f, 145f)
-private const val FORK = "M12 62v52c0 11 5 17 10 19v95a5 5 0 0 0 10 0v-95c5-2 10-8 10-19V62a2.5 2.5 0 0 0-5 0v44h-5V62a2.5 2.5 0 0 0-5 0v44h-5V62a2.5 2.5 0 0 0-5 0z"
+private const val FORK = "M12 62v46c0 13 4 21 10 25v95a5 5 0 0 0 10 0v-95c6-4 10-12 10-25V62a2.25 2.25 0 0 0-4.5 0v40a2 2 0 0 1-4 0" +
+    "V62a2.25 2.25 0 0 0-4.5 0v40a2 2 0 0 1-4 0V62a2.25 2.25 0 0 0-4.5 0v40a2 2 0 0 1-4 0V62a2.25 2.25 0 0 0-4.5 0z"
 private const val KNIFE = "M358 228V64c0-4 5-5 8-1 9 13 12 40 12 62 0 14-3 23-10 26v77a5 5 0 0 1-10 0z"
 
 fun kcal(n: Int): String = NumberFormat.getIntegerInstance().format(n)

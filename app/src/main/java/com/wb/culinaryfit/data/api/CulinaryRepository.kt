@@ -4,6 +4,7 @@ import com.wb.culinaryfit.data.local.JsonCache
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.nullable
+import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
@@ -38,6 +39,14 @@ class CulinaryRepository @Inject constructor(val api: CulinaryApi, private val c
 
     suspend fun workouts(from: LocalDate, to: LocalDate) = cached("workouts", ListSerializer(WorkoutDto.serializer())) {
         api.workouts(from.toString(), to.toString(), ZoneId.systemDefault().id)
+    }
+
+    suspend fun activity(from: LocalDate, to: LocalDate) =
+        cached("activity", ListSerializer(ActivityDto.serializer())) { api.activity(from.toString(), to.toString()) }
+
+    /** Null until the user sets one up in Culinary Code. */
+    suspend fun profile() = cached("profile", Profile.serializer().nullable) {
+        api.profile().also { if (!it.isSuccessful) throw HttpException(it) }.body()
     }
 
     private suspend fun <T> cached(key: String, serializer: KSerializer<T>, fetch: suspend () -> T): Loaded<T> =

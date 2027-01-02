@@ -42,10 +42,13 @@ class TodayViewModel @Inject constructor(
         private set
     var healthConnected by mutableStateOf(true)
         private set
-    /** The source in use, and why it can't be read (null when it can). */
-    var health by mutableStateOf<HealthSource?>(null)
+    /** The source in use. */
+    var healthSource by mutableStateOf<HealthSource?>(null)
         private set
-    var healthProblem by mutableStateOf<String?>(null)
+    /** True while the user is changing an already connected source. */
+    var changingSource by mutableStateOf(false)
+    /** Each source to choose from, with why it can't be read (null when it can). */
+    var healthChoices by mutableStateOf<List<Pair<HealthSource, String?>>>(emptyList())
         private set
     var cached by mutableStateOf(false)
         private set
@@ -57,10 +60,10 @@ class TodayViewModel @Inject constructor(
     init {
         scheduler.scheduleSync()
         viewModelScope.launch { scheduler.scheduleReminder(settings.reminderTime()) }
-        // Loads at once, and again when another source is picked in Settings.
+        // Loads at once, and again when another source is picked.
         viewModelScope.launch {
             sources.current.collect {
-                health = it
+                healthSource = it
                 refresh()
             }
         }
@@ -70,8 +73,11 @@ class TodayViewModel @Inject constructor(
     fun refresh() = viewModelScope.launch {
         loading = true
         error = null
-        healthProblem = sources.current.first().problem()
-        healthConnected = runCatching { sync.run() }.getOrDefault(true) // a failed upload isn't a missing permission
+        healthChoices = sources.all.map { it to it.problem() }
+        // Also asks someone already on the default source, so they find out there's another.
+        val chosen = sources.all.size == 1 || settings.healthSource.first() != null
+        val synced = runCatching { sync.run() }.getOrDefault(true) // a failed upload isn't a missing permission
+        healthConnected = chosen && synced
         val today = LocalDate.now()
         // Each part loads on its own, so a missing profile (no summary) doesn't hide the meals.
         val errors = mutableListOf<Throwable>()
@@ -88,8 +94,12 @@ class TodayViewModel @Inject constructor(
         loading = false
     }
 
-    /** For sources that ask for permission themselves; Health Connect's request is launched by the screen. */
-    fun connect(activity: Activity) = act { health?.requestPermissions(activity) }
+    /** Switches to [source] and asks for its permissions; Health Connect's request is launched by the screen. */
+    fun connect(source: HealthSource, activity: Activity) = act {
+        changingSource = false
+        if (settings.healthSource.first() != source.name) sync.switchSource(source.name)
+        source.requestPermissions(activity)
+    }
 
     /** Eaten ↔ not eaten for a planned meal; "not eaten" deletes the log entry it made. */
     fun toggleEaten(entry: MealPlanEntry) = act {

@@ -58,7 +58,8 @@ class HealthSources @Inject constructor(
     sources: Set<@JvmSuppressWildcards HealthSource>,
     settings: SettingsStore,
 ) {
-    val all = sources.sortedBy { it.label }
+    /** Samsung Health first when it's there: it has the data first-hand. */
+    val all = sources.sortedByDescending { it.label }
 
     val current: Flow<HealthSource> = settings.healthSource.distinctUntilChanged().map { picked ->
         all.firstOrNull { it.name == picked } ?: all.first { it.name == HealthConnectSource.NAME }

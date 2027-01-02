@@ -30,7 +30,7 @@ the URL; debug builds allow plain HTTP.
 ## Samsung Health SDK
 
 Not checked in. Download Samsung Health Data SDK v1.1.0 and put its `.aar` in `app/libs/`. Builds that
-have it compile `app/src/samsung` and offer Samsung Health under Settings › Health data; builds
+have it compile `app/src/samsung` and offer Samsung Health on the Today screen; builds
 without it, including the CI releases, offer Health Connect only.
 
 The app isn't registered with Samsung, so turn on developer mode on the phone: Samsung Health ›

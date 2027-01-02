@@ -72,17 +72,20 @@ data class RecipePage(val content: List<RecipeSummary>)
 @Serializable
 data class Profile(
     val sex: String, val age: Int, val heightCm: Double, val weightKg: Double, val activity: String,
-    val goal: String, val diets: List<String>, val earnBackFactor: Double,
+    val diets: List<String>, val earnBackFactor: Double,
 )
 
 @Serializable
 data class ProfileRequest(
     val sex: String, val age: Int, val heightCm: Double, val weightKg: Double, val activity: String,
-    val goal: String, val diets: List<String>, val earnBackFactor: Double,
+    val diets: List<String>, val earnBackFactor: Double,
 )
 
 @Serializable
 data class ActivityRequest(val steps: Int, val activeKcal: Int, val source: String)
+
+@Serializable
+data class ActivityDto(val day: String, val steps: Int, val activeKcal: Int)
 
 @Serializable
 data class WeightRequest(val measuredOn: String, val weightKg: Double, val source: String)
@@ -158,6 +161,9 @@ interface CulinaryApi {
 
     @PUT("api/v1/activity/{date}")
     suspend fun putActivity(@Path("date") date: String, @Body request: ActivityRequest)
+
+    @GET("api/v1/activity")
+    suspend fun activity(@Query("from") from: String, @Query("to") to: String): List<ActivityDto>
 
     @POST("api/v1/weight")
     suspend fun saveWeights(@Body batch: WeightBatch)
